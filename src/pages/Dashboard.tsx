@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../store/AppContext';
 import { Icon } from '../components/Icon';
+import { HeroDragon } from '../components/DragonLayer';
 import { ProgressBar, ProgressRing, StatCard, EmptyState, StatusPill } from '../components/ui';
 import { TaskForm } from '../components/CoreForms';
 import { EntryForm } from '../components/EntryForm';
@@ -60,6 +61,7 @@ export function Dashboard() {
     <div className="page dashboard-page">
       <section className="hero-panel">
         <div className="hero-glow" aria-hidden="true" />
+        <HeroDragon />
         <div className="hero-copy">
           <span className="hero-date">{longToday()}</span>
           <h1>

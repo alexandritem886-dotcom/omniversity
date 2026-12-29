@@ -240,7 +240,7 @@ export interface AppSettings {
   updatedAt: string;
 }
 
-export type ThemeId = 'atelier' | 'plum' | 'grove';
+export type ThemeId = 'atelier' | 'plum' | 'grove' | 'electric';
 
 export type StoreName =
   | 'units'

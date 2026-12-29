@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { createSeedData } from '../db/seed';
+import { createDemoData } from '../test/demoData';
 import { buildSearchIndex, searchItems } from './search';
 import { nowISO } from './utils';
 
 describe('search index', () => {
   it('indexes every kind of entity including custom units and entries', () => {
-    const data = createSeedData();
+    const data = createDemoData();
     const ts = nowISO();
     data.units.push({
       id: 'fac-ocean',
@@ -60,7 +60,7 @@ describe('search index', () => {
   });
 
   it('requires every token to match and returns nothing for blank queries', () => {
-    const data = createSeedData();
+    const data = createDemoData();
     const index = buildSearchIndex(data);
     expect(searchItems(index, '')).toEqual([]);
     expect(searchItems(index, '   ')).toEqual([]);
@@ -70,7 +70,7 @@ describe('search index', () => {
   });
 
   it('ranks title matches above incidental keyword matches', () => {
-    const data = createSeedData();
+    const data = createDemoData();
     const ts = nowISO();
     data.units.push(
       { id: 'u-deep', type: 'module', name: 'Archive Methods', description: 'Learn the word diplomacy in passing', icon: 'BookOpen', color: '#000', parentId: null, order: 0, template: 'general', collections: [], tags: ['diplomacy'], status: 'active', createdAt: ts, updatedAt: ts },

@@ -11,6 +11,8 @@ import { buildSearchIndex, searchItems, type SearchItem } from '../lib/search';
 import { childrenOf, rootUnits, buildNotifications } from '../lib/selectors';
 import { initials } from '../lib/utils';
 import { themeMeta } from '../lib/themes';
+import { useOnlineStatus } from '../lib/connectivity';
+import { DragonLayer } from './DragonLayer';
 
 const CORE_NAV = [
   { to: '/', label: 'Dashboard', icon: 'LayoutDashboard', end: true },
@@ -38,6 +40,7 @@ const QUICK_LINKS: SearchItem[] = [
 
 export function Layout() {
   const { data, toasts, dismissToast, shuffleTheme } = useApp();
+  const online = useOnlineStatus();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
@@ -75,6 +78,7 @@ export function Layout() {
 
   return (
     <div className="app-shell">
+      <DragonLayer />
       <aside className={`sidebar ${mobileOpen ? 'mobile-open' : ''}`}>
         <div className="brand">
           <Link to="/" className="brand-link" aria-label="Omniversity home">
@@ -192,6 +196,13 @@ export function Layout() {
             </Link>
           </div>
         </header>
+
+        {!online && (
+          <div className="offline-banner" role="status">
+            <Icon name="WifiOff" size={15} />
+            <span>No internet connection. Omniversity keeps working and saves everything on this device — it will reconnect by itself when you are back online.</span>
+          </div>
+        )}
 
         <main className="main-content">
           <Outlet />

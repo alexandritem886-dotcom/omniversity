@@ -20,7 +20,7 @@ const TABS: { id: SettingsTab; label: string; icon: string }[] = [
 ];
 
 export function SettingsPage() {
-  const { data, updateSettings, setTheme, shuffleTheme, importBackup, resetToSeed, toast } = useApp();
+  const { data, updateSettings, setTheme, shuffleTheme, importBackup, resetToBlank, toast } = useApp();
   const [tab, setTab] = useState<SettingsTab>('profile');
   const settings = data.settings;
 
@@ -333,7 +333,7 @@ export function SettingsPage() {
               );
             })}
           </div>
-          <p className="muted small themes-note"><Icon name="Info" size={14} /> The signature theme is Scholar’s Atelier. The other two — Imperial Plum (imperial blue, dusty plum, shade pink) and Midnight Grove (dark green, moss, beige, rosy brown, midnight green, burgundy, royal purple) — are always one tap away, including the shuffle button in the top bar.</p>
+          <p className="muted small themes-note"><Icon name="Info" size={14} /> Every palette is one tap away, including the shuffle button in the top bar: Scholar’s Atelier (parchment, brick, deep teal, antique gold), Imperial Plum (imperial blue, dusty plum, shade pink), Midnight Grove (dark green, moss, beige, rosy brown, midnight green, burgundy, royal purple) and Electric Burgundy (electric blue, burgundy, porcelain, brass).</p>
         </div>
       )}
 
@@ -545,7 +545,7 @@ export function SettingsPage() {
               <div className="durability-card">
                 <span className="durability-icon"><Icon name="Clock" size={19} /></span>
                 <strong>Year-agnostic by design</strong>
-                <p>All deadlines, calendars and schedules work for any year — 2026, 2035 or beyond. Sample data is only seeded once; deleted samples never return.</p>
+                <p>All deadlines, calendars and schedules work for any year — 2026, 2035 or beyond. Your university starts as an empty founding structure: only the faculties, departments and disciplines you can rename, reorganise or delete. Nothing is ever pre-filled behind your back.</p>
               </div>
             </div>
           </section>
@@ -555,7 +555,7 @@ export function SettingsPage() {
               <span className="eyebrow">About</span>
               <h2>Omniversity</h2>
               <div className="settings-fact-list">
-                <div><span>App version</span><strong>1.0.0</strong></div>
+                <div><span>App version</span><strong>1.1.0</strong></div>
                 <div><span>Database schema</span><strong>v1 (with migrations)</strong></div>
                 <div><span>Backup format</span><strong>v1 JSON</strong></div>
                 <div><span>Sync envelope</span><strong>v1 · AES-GCM-256</strong></div>
@@ -565,9 +565,9 @@ export function SettingsPage() {
             </section>
             <section className="panel danger-zone">
               <span className="eyebrow">Danger zone</span>
-              <h2>Reset to sample university</h2>
-              <p className="muted small">This erases every unit, course, record, task, event, file and setting on this device and restores the original sample content. Export a backup first — this cannot be undone.</p>
-              <button className="btn btn-danger-outline btn-block" onClick={() => setResetOpen(true)}><Icon name="RotateCcw" size={16} /> Reset everything to sample data</button>
+              <h2>Reset to a blank university</h2>
+              <p className="muted small">This erases every unit, course, record, task, event, file and setting on this device and restores only the empty founding structure — the six faculties, their departments and the shared disciplines, with every collection empty and ready for you to fill. Export a backup first — this cannot be undone.</p>
+              <button className="btn btn-danger-outline btn-block" onClick={() => setResetOpen(true)}><Icon name="RotateCcw" size={16} /> Reset everything to a blank university</button>
             </section>
           </aside>
         </div>
@@ -625,13 +625,13 @@ export function SettingsPage() {
 
       <ConfirmDialog
         open={resetOpen}
-        title="Reset Omniversity to sample data?"
-        message="Every unit, course, lesson, assessment, pathway, record, task, event, archived file and setting on this device will be erased and replaced with the original sample university. This cannot be undone. Export a backup first."
+        title="Reset Omniversity to a blank university?"
+        message="Every unit, course, lesson, assessment, pathway, record, task, event, archived file and setting on this device will be erased. Only the empty founding structure of faculties, departments and disciplines will remain. This cannot be undone. Export a backup first."
         confirmLabel="Erase and reset"
         onClose={() => setResetOpen(false)}
         onConfirm={() => {
-          void resetToSeed().then(() => {
-            toast('Omniversity reset to the sample university.', 'info');
+          void resetToBlank().then(() => {
+            toast('Omniversity reset to a blank university.', 'info');
             setTab('profile');
           });
         }}

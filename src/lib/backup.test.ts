@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createSeedData, DEFAULT_SETTINGS } from '../db/seed';
+import { DEFAULT_SETTINGS } from '../db/seed';
+import { createDemoData } from '../test/demoData';
 import {
   backupToText,
   buildBackup,
@@ -13,7 +14,7 @@ import { addDays, nowISO, todayISO } from './utils';
 
 describe('backup export', () => {
   it('strips every cloud secret from exported settings', async () => {
-    const data = createSeedData();
+    const data = createDemoData();
     data.settings = {
       ...data.settings,
       theme: 'grove',
@@ -61,7 +62,7 @@ describe('backup export', () => {
   });
 
   it('round-trips through JSON text', async () => {
-    const data = createSeedData();
+    const data = createDemoData();
     const backup = await buildBackup(data);
     const parsed = parseBackup(backupToText(backup));
     expect(parsed.app).toBe('omniversity');
@@ -79,7 +80,7 @@ describe('backup export', () => {
   });
 
   it('hydrates archived files back into blobs', async () => {
-    const data = createSeedData();
+    const data = createDemoData();
     data.files = [
       {
         id: 'file-2',
@@ -163,7 +164,7 @@ describe('mergeById', () => {
 
 describe('backup health', () => {
   it('a fresh backup timestamp is today', async () => {
-    const data = createSeedData();
+    const data = createDemoData();
     data.settings = { ...data.settings, lastBackupAt: nowISO() };
     const backup = await buildBackup(data);
     expect(backup.exportedAt.slice(0, 10)).toBe(todayISO());

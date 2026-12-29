@@ -11,11 +11,11 @@ import {
   getSettingsRow,
   setMeta,
 } from './db';
-import { createSeedData } from './seed';
+import { createDemoData } from '../test/demoData';
 
 describe('IndexedDB persistence layer', () => {
   it('seeds, reads back, updates and clears stores', async () => {
-    const seed = createSeedData();
+    const seed = createDemoData();
     await putRecords('units', seed.units);
     await putRecords('courses', seed.courses);
     await putRecords('lessons', seed.lessons);

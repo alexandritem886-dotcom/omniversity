@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AppData, Assessment, Entry, Task } from '../types';
-import { createSeedData } from '../db/seed';
+import { createDemoData } from '../test/demoData';
 import {
   academicOverview,
   activityByDate,
@@ -25,7 +25,7 @@ import {
 import { addDays, nowISO, todayISO } from './utils';
 
 function baseData(): AppData {
-  return createSeedData();
+  return createDemoData();
 }
 
 describe('unit tree helpers', () => {

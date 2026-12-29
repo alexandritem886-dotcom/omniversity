@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AcademicUnit, AppData, Entry, Pathway } from '../types';
-import { createSeedData } from '../db/seed';
+import { createDemoData } from '../test/demoData';
 import {
   applyCourseDeletion,
   applyUnitDeletion,
@@ -30,7 +30,7 @@ function customUnit(over: Partial<AcademicUnit> & Pick<AcademicUnit, 'id' | 'nam
 }
 
 function withCustomTree(): AppData {
-  const data = createSeedData();
+  const data = createDemoData();
   const ts = nowISO();
   data.units.push(
     customUnit({ id: 'fac-future', name: 'Faculty of Future Studies', type: 'faculty', template: 'research' }),
@@ -136,7 +136,7 @@ describe('backup merge', () => {
   it('keeps local-only items and takes the newest version of shared ids', () => {
     const current = withCustomTree();
     const ts = new Date(Date.now() + 60_000).toISOString();
-    const incoming = createSeedData();
+    const incoming = createDemoData();
     incoming.units.push(customUnit({ id: 'fac-future', name: 'Faculty of Future Studies (renamed)', type: 'faculty', updatedAt: ts }));
     incoming.units.push(customUnit({ id: 'fac-from-backup', name: 'From Backup', type: 'faculty' }));
     incoming.tasks = [];
@@ -152,7 +152,7 @@ describe('backup merge', () => {
 
   it('does not let an older backup overwrite a newer local unit', () => {
     const current = withCustomTree();
-    const incoming = createSeedData();
+    const incoming = createDemoData();
     const old = customUnit({ id: 'fac-future', name: 'Old name', type: 'faculty', updatedAt: '2020-01-01T00:00:00.000Z' });
     incoming.units.push(old);
     const merged = mergeBackupData(current, incoming);

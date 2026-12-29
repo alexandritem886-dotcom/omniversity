@@ -34,6 +34,14 @@ export const THEMES: ThemeMeta[] = [
     swatches: ['#EFE9DA', '#0F3D2E', '#2F5A3C', '#9E5B62', '#123B3B', '#6B2233', '#5B3A8C'],
     themeColor: '#EFE9DA',
   },
+  {
+    id: 'electric',
+    label: 'Electric Burgundy',
+    tagline: 'Electric Blue · Burgundy · Porcelain · Brass',
+    description: 'Bold and charged: electric-blue authority and deep burgundy over cool porcelain with brass highlights.',
+    swatches: ['#EEF2FB', '#1662F2', '#7A1F3D', '#C9963F', '#0E1430'],
+    themeColor: '#EEF2FB',
+  },
 ];
 
 export function themeMeta(id: ThemeId): ThemeMeta {

@@ -31,7 +31,8 @@ import {
   saveSettingsRow,
   setMeta,
 } from '../db/db';
-import { createSeedData, DEFAULT_SETTINGS } from '../db/seed';
+import { createStarterData, DEFAULT_SETTINGS } from '../db/seed';
+import { CONTENT_VERSION, CONTENT_VERSION_META_KEY, purgeLegacyDemo } from '../db/legacyDemo';
 import { TEMPLATES } from '../modules/blueprints';
 import {
   addDays,
@@ -42,7 +43,7 @@ import {
 } from '../lib/utils';
 import { mergeById, sanitizeRestoredSettings } from '../lib/backup';
 import { applyCourseDeletion, applyUnitDeletion, MERGEABLE_STORES, mergeBackupData, planCourseDeletion, planUnitDeletion } from '../lib/mutations';
-import { applyTheme, nextTheme } from '../lib/themes';
+import { applyTheme, nextTheme, themeMeta } from '../lib/themes';
 
 export interface ToastMessage {
   id: string;
@@ -88,7 +89,7 @@ interface AppContextValue {
   dismissNotifs: (ids: string[]) => Promise<void>;
   restoreNotifs: () => Promise<void>;
   importBackup: (backup: BackupFile, mode: 'merge' | 'replace') => Promise<void>;
-  resetToSeed: () => Promise<void>;
+  resetToBlank: () => Promise<void>;
   reloadSettings: () => Promise<void>;
 }
 
@@ -113,21 +114,17 @@ let initPromise: Promise<AppData> | null = null;
 async function initialize(): Promise<AppData> {
   const seeded = await getMeta<boolean>('seeded:v1');
   if (!seeded) {
-    const seed = createSeedData();
-    await Promise.all([
-      putRecords('units', seed.units),
-      putRecords('courses', seed.courses),
-      putRecords('lessons', seed.lessons),
-      putRecords('assessments', seed.assessments),
-      putRecords('pathways', seed.pathways),
-      putRecords('entries', seed.entries),
-      putRecords('tasks', seed.tasks),
-      putRecords('events', seed.events),
-      putRecords('files', seed.files),
-      putRecords('activity', seed.activity),
-    ]);
-    await saveSettingsRow(seed.settings);
+    const starter = createStarterData();
+    await putRecords('units', starter.units);
+    await saveSettingsRow(starter.settings);
     await setMeta('seeded:v1', true);
+    await setMeta(CONTENT_VERSION_META_KEY, CONTENT_VERSION);
+  } else {
+    const version = (await getMeta<number>(CONTENT_VERSION_META_KEY)) ?? 1;
+    if (version < CONTENT_VERSION) {
+      await purgeLegacyDemo();
+      await setMeta(CONTENT_VERSION_META_KEY, CONTENT_VERSION);
+    }
   }
   const [stores, storedSettings] = await Promise.all([loadDataStores(), getMeta<AppSettings>('settings')]);
   await setMeta(DB_SCHEMA_META_KEY, DB_VERSION);
@@ -140,7 +137,7 @@ async function initialize(): Promise<AppData> {
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [data, setData] = useState<AppData>(() => ({ ...createSeedData(), files: [], tasks: [], entries: [], activity: [] }));
+  const [data, setData] = useState<AppData>(() => createStarterData());
   const [ready, setReady] = useState(false);
   const [dbError, setDbError] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -569,7 +566,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const next = nextTheme(dataRef.current.settings.theme);
     applyTheme(next);
     await updateSettings({ theme: next });
-    toast(`Theme: ${next === 'atelier' ? 'Scholar’s Atelier' : next === 'plum' ? 'Imperial Plum' : 'Midnight Grove'}`, 'info');
+    toast(`Theme: ${themeMeta(next).label}`, 'info');
   }, [updateSettings, toast]);
 
   const dismissNotifs = useCallback(
@@ -610,6 +607,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         };
         await saveSettingsRow(nextSettings);
         await setMeta('seeded:v1', true);
+        await setMeta(CONTENT_VERSION_META_KEY, CONTENT_VERSION);
         const loaded = await loadDataStores();
         apply({ ...loaded, settings: nextSettings });
         applyTheme(nextSettings.theme);
@@ -632,30 +630,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const combinedFiles = mergeById(current.files, incomingFiles);
       if (incomingFiles.length) await putRecords('files', incomingFiles);
       await setMeta('seeded:v1', true);
+      await setMeta(CONTENT_VERSION_META_KEY, CONTENT_VERSION);
       apply({ ...current, ...merged, files: combinedFiles });
     },
     [apply],
   );
 
-  const resetToSeed = useCallback(async () => {
+  const resetToBlank = useCallback(async () => {
     await clearStores(ALL_STORES);
-    const seed = createSeedData();
+    const starter = createStarterData();
     await Promise.all([
-      putRecords('units', seed.units),
-      putRecords('courses', seed.courses),
-      putRecords('lessons', seed.lessons),
-      putRecords('assessments', seed.assessments),
-      putRecords('pathways', seed.pathways),
-      putRecords('entries', seed.entries),
-      putRecords('tasks', seed.tasks),
-      putRecords('events', seed.events),
-      putRecords('files', seed.files),
-      putRecords('activity', seed.activity),
-      saveSettingsRow(seed.settings),
+      putRecords('units', starter.units),
+      saveSettingsRow(starter.settings),
       setMeta('seeded:v1', true),
+      setMeta(CONTENT_VERSION_META_KEY, CONTENT_VERSION),
     ]);
-    applyTheme(seed.settings.theme);
-    apply(seed);
+    applyTheme(starter.settings.theme);
+    apply(starter);
   }, [apply]);
 
   const reloadSettings = useCallback(async () => {
@@ -705,7 +696,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       dismissNotifs,
       restoreNotifs,
       importBackup,
-      resetToSeed,
+      resetToBlank,
       reloadSettings,
     }),
     [
@@ -746,7 +737,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       dismissNotifs,
       restoreNotifs,
       importBackup,
-      resetToSeed,
+      resetToBlank,
       reloadSettings,
     ],
   );
