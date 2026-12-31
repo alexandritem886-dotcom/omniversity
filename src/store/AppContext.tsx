@@ -44,6 +44,7 @@ import {
 import { mergeById, sanitizeRestoredSettings } from '../lib/backup';
 import { applyCourseDeletion, applyUnitDeletion, MERGEABLE_STORES, mergeBackupData, planCourseDeletion, planUnitDeletion } from '../lib/mutations';
 import { applyTheme, nextTheme, themeMeta } from '../lib/themes';
+import { normalizeSchedulerPrefs } from '../lib/lectureAI';
 
 export interface ToastMessage {
   id: string;
@@ -80,6 +81,7 @@ interface AppContextValue {
   deleteTask: (id: string) => Promise<void>;
   saveEvent: (event: CalendarEvent) => Promise<void>;
   deleteEvent: (id: string) => Promise<void>;
+  applyLecturePlan: (events: CalendarEvent[], removeIds: string[]) => Promise<void>;
   addArchiveFile: (input: { name: string; mime: string; blob: Blob; unitId: string | null; description: string; tags: string[] }) => Promise<ArchiveFile>;
   updateArchiveFile: (file: ArchiveFile) => Promise<void>;
   deleteArchiveFile: (id: string) => Promise<void>;
@@ -132,6 +134,7 @@ async function initialize(): Promise<AppData> {
     ...DEFAULT_SETTINGS,
     ...(storedSettings ?? {}),
     cloud: { ...DEFAULT_SETTINGS.cloud, ...(storedSettings?.cloud ?? {}) },
+    scheduler: normalizeSchedulerPrefs(storedSettings?.scheduler ?? DEFAULT_SETTINGS.scheduler),
   };
   return { ...stores, settings };
 }
@@ -501,6 +504,27 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [apply],
   );
 
+  const applyLecturePlan = useCallback(
+    async (events: CalendarEvent[], removeIds: string[]) => {
+      const ts = nowISO();
+      const stamped = events.map((e) => ({ ...e, createdAt: e.createdAt || ts, updatedAt: ts }));
+      if (removeIds.length) await deleteRecords('events', removeIds);
+      if (stamped.length) await putRecords('events', stamped);
+      apply((prev) => {
+        const removed = new Set(removeIds);
+        const next = prev.events.filter((e) => !removed.has(e.id));
+        for (const e of stamped) {
+          const idx = next.findIndex((x) => x.id === e.id);
+          if (idx === -1) next.push(e);
+          else next[idx] = e;
+        }
+        return { ...prev, events: next };
+      });
+      if (stamped.length) logActivity('study', `Personal AI scheduled ${stamped.length} lecture${stamped.length === 1 ? '' : 's'}`, null);
+    },
+    [apply, logActivity],
+  );
+
   // ---------- Archive files ----------
   const addArchiveFile = useCallback<AppContextValue['addArchiveFile']>(
     async (input) => {
@@ -652,7 +676,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const reloadSettings = useCallback(async () => {
     const stored = await getMeta<AppSettings>('settings');
     if (!stored) return;
-    const next = { ...DEFAULT_SETTINGS, ...stored, cloud: { ...DEFAULT_SETTINGS.cloud, ...(stored.cloud ?? {}) } };
+    const next = {
+      ...DEFAULT_SETTINGS,
+      ...stored,
+      cloud: { ...DEFAULT_SETTINGS.cloud, ...(stored.cloud ?? {}) },
+      scheduler: normalizeSchedulerPrefs(stored.scheduler ?? DEFAULT_SETTINGS.scheduler),
+    };
     apply((prev) => ({ ...prev, settings: next }));
     applyTheme(next.theme);
   }, [apply]);
@@ -687,6 +716,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       deleteTask,
       saveEvent,
       deleteEvent,
+      applyLecturePlan,
       addArchiveFile,
       updateArchiveFile,
       deleteArchiveFile,
@@ -728,6 +758,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       deleteTask,
       saveEvent,
       deleteEvent,
+      applyLecturePlan,
       addArchiveFile,
       updateArchiveFile,
       deleteArchiveFile,

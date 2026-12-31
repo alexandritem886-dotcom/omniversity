@@ -1,6 +1,7 @@
 import type { AcademicUnit, AppData, AppSettings } from '../types';
 import { BUILTIN_UNITS } from '../modules/blueprints';
 import { nowISO } from '../lib/utils';
+import { DEFAULT_SCHEDULER_PREFS } from '../lib/lectureAI';
 
 export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'atelier',
@@ -16,6 +17,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
     passphrase: '',
     autoUpload: false,
   },
+  scheduler: DEFAULT_SCHEDULER_PREFS,
   dismissedNotifs: [],
   lastSyncAt: '',
   lastBackupAt: '',

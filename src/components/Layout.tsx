@@ -18,6 +18,7 @@ const CORE_NAV = [
   { to: '/', label: 'Dashboard', icon: 'LayoutDashboard', end: true },
   { to: '/academics', label: 'Courses & Grades', icon: 'GraduationCap' },
   { to: '/calendar', label: 'Calendar', icon: 'CalendarDays' },
+  { to: '/planner', label: 'AI Lecture Planner', icon: 'Bot' },
   { to: '/tasks', label: 'Tasks', icon: 'ListTodo', badge: 'tasks' },
   { to: '/projects', label: 'Project Manager', icon: 'FolderKanban' },
   { to: '/ideas', label: 'Idea Vault', icon: 'Lightbulb' },
@@ -29,6 +30,7 @@ const QUICK_LINKS: SearchItem[] = [
   { id: 'q-dashboard', kind: 'Go to', title: 'Dashboard', subtitle: 'Your daily command centre', route: '/', icon: 'LayoutDashboard', keywords: 'home today overview', updatedAt: '' },
   { id: 'q-academics', kind: 'Go to', title: 'Courses & Grades', subtitle: 'Courses, assignments, exams, grades, pathways', route: '/academics', icon: 'GraduationCap', keywords: 'university study transcript', updatedAt: '' },
   { id: 'q-calendar', kind: 'Go to', title: 'Calendar', subtitle: 'Events, study blocks and deadlines', route: '/calendar', icon: 'CalendarDays', keywords: 'schedule month agenda', updatedAt: '' },
+  { id: 'q-planner', kind: 'Go to', title: 'AI Lecture Planner', subtitle: 'Let your personal AI build a lecture timetable', route: '/planner', icon: 'Bot', keywords: 'ai schedule lectures timetable timetable study planner assistant', updatedAt: '' },
   { id: 'q-tasks', kind: 'Go to', title: 'Tasks', subtitle: 'Everything to do, prioritised', route: '/tasks', icon: 'ListTodo', keywords: 'todo checklist', updatedAt: '' },
   { id: 'q-projects', kind: 'Go to', title: 'Project Manager', subtitle: 'Every project across Omniversity', route: '/projects', icon: 'FolderKanban', keywords: 'milestones builds', updatedAt: '' },
   { id: 'q-ideas', kind: 'Go to', title: 'Idea Vault', subtitle: 'Capture sparks before they vanish', route: '/ideas', icon: 'Lightbulb', keywords: 'ideas thoughts', updatedAt: '' },
@@ -223,6 +225,7 @@ export function Layout() {
           if (kind === 'unit') setUnitOpen(true);
           if (kind === 'builder') navigate('/architecture');
           if (kind === 'archive') navigate('/archive');
+          if (kind === 'planner') navigate('/planner');
         }}
       />
 
@@ -375,6 +378,7 @@ function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void 
 const QUICK_ACTIONS: { kind: string; label: string; hint: string; icon: string }[] = [
   { kind: 'task', label: 'Task', hint: 'Something to do, with a due date', icon: 'ListTodo' },
   { kind: 'event', label: 'Calendar event', hint: 'Study block, class, ritual or meeting', icon: 'CalendarDays' },
+  { kind: 'planner', label: 'AI lecture plan', hint: 'Let your personal AI timetable your lessons', icon: 'Bot' },
   { kind: 'course', label: 'Course', hint: 'A structured sequence of lessons', icon: 'BookOpen' },
   { kind: 'project', label: 'Project', hint: 'Tracked with milestones and a target date', icon: 'FolderKanban' },
   { kind: 'idea', label: 'Idea', hint: 'Capture a spark in the Idea Vault', icon: 'Lightbulb' },

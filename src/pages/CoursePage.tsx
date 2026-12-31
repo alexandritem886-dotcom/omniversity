@@ -118,6 +118,7 @@ export function CoursePage() {
           )}
         </div>
         <div className="course-hero-actions">
+          <Link to={`/planner?course=${course.id}`} className="btn btn-secondary btn-sm"><Icon name="Bot" size={15} /> Schedule with AI</Link>
           <button className="btn btn-secondary btn-sm" onClick={() => setCourseFormOpen(true)}><Icon name="Pencil" size={15} /> Edit course</button>
           <button className="btn btn-primary btn-sm" onClick={openNewLesson}><Icon name="Plus" size={15} /> Add lesson</button>
           <button className="btn btn-ghost btn-sm danger-text" onClick={() => setDeleteCourseOpen(true)}><Icon name="Trash2" size={15} /> Delete</button>

@@ -1,5 +1,6 @@
 import type { AppData, AppSettings, ArchiveFile, BackupFile, StoreName } from '../types';
 import { base64ToBlob, fileToBase64, nowISO } from './utils';
+import { normalizeSchedulerPrefs } from './lectureAI';
 
 const DATA_STORES: StoreName[] = ['units', 'courses', 'lessons', 'assessments', 'pathways', 'entries', 'tasks', 'events', 'activity'];
 
@@ -23,6 +24,7 @@ export function sanitizeRestoredSettings(incoming: Partial<AppSettings> | undefi
     ...defaults,
     ...(incoming ?? {}),
     dismissedNotifs: Array.isArray(incoming?.dismissedNotifs) ? incoming!.dismissedNotifs : [],
+    scheduler: normalizeSchedulerPrefs(incoming?.scheduler ?? defaults.scheduler),
     cloud: {
       ...cloud,
       password: cloud.remember ? cloud.password : '',

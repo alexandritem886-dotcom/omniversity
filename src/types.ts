@@ -183,6 +183,8 @@ export interface Task {
   updatedAt: string;
 }
 
+export type EventSource = 'ai' | 'manual';
+
 export interface CalendarEvent {
   id: string;
   title: string;
@@ -192,8 +194,27 @@ export interface CalendarEvent {
   endTime: string;
   kind: 'event' | 'study' | 'deadline' | 'exam' | 'ritual';
   unitId: string | null;
+  /** Present on events created by the personal AI scheduler so a re-plan can replace them cleanly. */
+  source?: EventSource;
+  lessonId?: string | null;
+  courseId?: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface SchedulerPrefs {
+  /** 0 = Sunday … 6 = Saturday */
+  days: number[];
+  dayStart: string;
+  dayEnd: string;
+  sessionMinutes: number;
+  sessionsPerDay: number;
+  breakMinutes: number;
+  weeks: number;
+  /** Empty string means start today. */
+  startDate: string;
+  /** Empty means every active course. */
+  courseIds: string[];
 }
 
 export interface ArchiveFile {
@@ -234,6 +255,7 @@ export interface AppSettings {
   universityName: string;
   weeklyGoal: number;
   cloud: CloudConfig;
+  scheduler: SchedulerPrefs;
   dismissedNotifs: string[];
   lastSyncAt: string;
   lastBackupAt: string;

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { CalendarEvent } from '../types';
 import { useApp } from '../store/AppContext';
 import { Icon } from '../components/Icon';
@@ -81,9 +81,14 @@ export function CalendarPage() {
         title="Calendar"
         subtitle="Your study blocks and events alongside every task, assignment, exam and opportunity deadline."
         actions={
-          <button className="btn btn-primary" onClick={() => openForm(null, selected)}>
-            <Icon name="Plus" size={16} /> Add event
-          </button>
+          <>
+            <Link to="/planner" className="btn btn-secondary">
+              <Icon name="Bot" size={16} /> Plan with AI
+            </Link>
+            <button className="btn btn-primary" onClick={() => openForm(null, selected)}>
+              <Icon name="Plus" size={16} /> Add event
+            </button>
+          </>
         }
       />
 
@@ -183,7 +188,7 @@ export function CalendarPage() {
                       )}
                     </div>
                     <div className="agenda-copy">
-                      <span className="agenda-kind">{KIND_LABEL[item.kind] ?? eventSubtypeLabel(item.kind)}{unit ? ` · ${unit}` : ''}</span>
+                      <span className="agenda-kind">{event?.source === 'ai' ? 'AI lecture' : (KIND_LABEL[item.kind] ?? eventSubtypeLabel(item.kind))}{unit ? ` · ${unit}` : ''}</span>
                       <strong>{item.title}</strong>
                       {item.description && <p>{item.description}</p>}
                       <div className="agenda-actions">

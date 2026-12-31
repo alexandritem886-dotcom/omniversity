@@ -13,6 +13,7 @@ const CoursePage = lazy(() => import('./pages/CoursePage').then((m) => ({ defaul
 const BuilderPage = lazy(() => import('./pages/BuilderPage').then((m) => ({ default: m.BuilderPage })));
 const UnitPage = lazy(() => import('./pages/UnitPage').then((m) => ({ default: m.UnitPage })));
 const CalendarPage = lazy(() => import('./pages/CalendarPage').then((m) => ({ default: m.CalendarPage })));
+const AIPlannerPage = lazy(() => import('./pages/AIPlannerPage').then((m) => ({ default: m.AIPlannerPage })));
 const TasksPage = lazy(() => import('./pages/TasksPage').then((m) => ({ default: m.TasksPage })));
 const ProjectsPage = lazy(() => import('./pages/ProjectsPage').then((m) => ({ default: m.ProjectsPage })));
 const IdeasPage = lazy(() => import('./pages/IdeasPage').then((m) => ({ default: m.IdeasPage })));
@@ -101,6 +102,7 @@ function Shell() {
           <Route path="/architecture" element={<BuilderPage />} />
           <Route path="/unit/:id" element={<UnitPage />} />
           <Route path="/calendar" element={<CalendarPage />} />
+          <Route path="/planner" element={<AIPlannerPage />} />
           <Route path="/tasks" element={<TasksPage />} />
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/ideas" element={<IdeasPage />} />

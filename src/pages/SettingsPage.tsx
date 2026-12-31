@@ -555,7 +555,7 @@ export function SettingsPage() {
               <span className="eyebrow">About</span>
               <h2>Omniversity</h2>
               <div className="settings-fact-list">
-                <div><span>App version</span><strong>1.1.0</strong></div>
+                <div><span>App version</span><strong>1.2.0</strong></div>
                 <div><span>Database schema</span><strong>v1 (with migrations)</strong></div>
                 <div><span>Backup format</span><strong>v1 JSON</strong></div>
                 <div><span>Sync envelope</span><strong>v1 · AES-GCM-256</strong></div>

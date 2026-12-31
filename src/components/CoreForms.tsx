@@ -183,6 +183,9 @@ export function EventForm({
       endTime,
       kind,
       unitId: unitId || null,
+      source: event?.source,
+      lessonId: event?.lessonId ?? null,
+      courseId: event?.courseId ?? null,
       createdAt: event?.createdAt ?? ts,
       updatedAt: ts,
     };
